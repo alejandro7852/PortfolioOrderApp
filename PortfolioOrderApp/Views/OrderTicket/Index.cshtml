@@ -1,0 +1,64 @@
+﻿@model List<PortfolioOrderApp.Models.OrderLine>
+
+@{
+    ViewData["Title"] = "Orden en curso";
+}
+
+<h2>Orden en curso</h2>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-info">
+        @TempData["Message"]
+    </div>
+}
+
+@if (Model.Count == 0)
+{
+    <p>No hay instrumentos agregados a la orden.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Ticker</th>
+                    <th>Operación</th>
+                    <th>Cantidad</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var line in Model)
+                {
+                    <tr>
+                        <td><strong>@line.Ticker</strong></td>
+                        <td>@line.Side</td>
+                        <td>@line.Quantity</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <h4 class="mb-3">
+        Total estimado: @(((decimal)ViewBag.EstimatedTotal).ToString("C"))
+    </h4>
+
+    <form asp-action="Confirm" method="post">
+        @Html.AntiForgeryToken()
+
+        <button type="submit" class="btn btn-success">
+            Confirmar orden
+        </button>
+    </form>
+}
+
+<hr />
+
+<a asp-controller="Instruments"
+   asp-action="Index"
+   class="btn btn-outline-primary">
+    Volver al catálogo de instrumentos
+</a>

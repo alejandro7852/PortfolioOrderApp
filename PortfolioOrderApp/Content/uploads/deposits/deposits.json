@@ -1,0 +1,9 @@
+[
+  {
+    "Id": 1,
+    "Amount": 1000,
+    "ReceiptFileName": "deposit-1.pdf",
+    "RequestedAtUtc": "2026-12-02T00:52:25.7551011Z",
+    "Status": "Pendiente de validaci\u00F3n"
+  }
+]

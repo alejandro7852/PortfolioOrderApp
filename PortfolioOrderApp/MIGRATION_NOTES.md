@@ -1,0 +1,102 @@
+\# Prueba técnica — Migración .NET Framework 4.7 a .NET 8
+
+1\. Contexto
+
+Contexto
+
+`PortfolioOrderApp` es una pequeña aplicación ASP.NET MVC 5 sobre \*\*.NET
+
+Framework 4.7\*\* que forma parte de un sistema de gestión de portafolios de
+
+inversión. Es representativa (a escala reducida) de los problemas reales
+
+que nos vamos a encontrar en la migración del sistema completo a
+
+\*\*.NET 8\*\*.
+
+La app permite:
+
+\- Ver un catálogo de instrumentos (acciones, bonos, ETFs) con su precio.
+
+\- Armar una orden (ticket) de compra/venta agregando líneas antes de
+
+&#x20; confirmarla — la orden en curso se guarda por sesión de usuario.
+
+\- Confirmar la orden, lo que genera un registro de auditoría.
+
+\- Solicitar un depósito a la cuenta de inversión, adjuntando el
+
+&#x20; comprobante de la transferencia (imagen o PDF).
+
+
+
+2\. Principales cambios realizados
+
+Se mantuvo el enfoque MVC para conservar la estructura general de la aplicación y para facilitar la migración de sus funcionalidades originales.
+
+2.1. Configuración e inyección de dependencias
+
+Se reemplazó la configuración anterior por Program.cs, donde se registran las rutas, sesiones, middleware y servicios de la aplicación. Se utilizó la inyección de dependencias de ASP.NET Core para administrar los servicios.
+
+2.2. Manejo de sesiones y órdenes
+
+Se adaptó el uso de Session a ASP.NET Core, utilizando serialización JSON para almacenar el ticket. Además, se incorporó un archivo JSON para conservar las órdenes entre reinicios de la aplicación.
+
+2.3. Auditoría de órdenes
+
+Se adaptó ComplianceAuditLogger para utilizar IWebHostEnvironment y guardar los registros en `App\_Data/compliance\_audit.log`, ya que cambió la forma de obtener las rutas físicas en ASP.NET Core.
+
+
+
+2.4. Solicitudes de depósitos y carga de archivos
+
+Se reemplazó `HttpPostedFileBase` por `IFormFile`, que es el mecanismo utilizado en ASP.NET Core para recibir archivos. También se agregaron las validaciones de formato y tamaño máximo de 5 MB, y se incorporó almacenamiento JSON para conservar las solicitudes entre sesiones.
+
+
+
+2.5. Medición de solicitudes HTTP
+
+Se reemplazó `ComplianceTraceModule` (`IHttpModule`) por `ComplianceTraceMiddleware`, ya que los módulos anteriores no están disponibles en ASP.NET Core. Se mantuvo la medición del tiempo de cada solicitud utilizando `Stopwatch` y el registro mediante `Trace.WriteLine`.
+
+
+
+3\. Funcionalidades
+
+La versión migrada mantiene las funcionalidades principales de la aplicación original:
+
+Visualización del catálogo de instrumentos.
+
+Creación de órdenes de compra y venta.
+
+Cálculo del total estimado del ticket.
+
+Almacenamiento del ticket asociado a la sesión del usuario.
+
+Confirmación de órdenes y registro de auditoría.
+
+Solicitudes de depósitos y carga de comprobantes.
+
+Consulta de solicitudes de depósitos.
+
+Medición de la duración de las solicitudes HTTP.
+
+
+
+4\. Ejecución del proyecto
+
+Requisito: .NET 8 SDK.
+
+Desde la carpeta raíz del proyecto, ejecutar:
+
+dotnet restore
+
+dotnet build
+
+dotnet run
+
+
+
+La aplicación inicia y muestra en consola las direcciones locales disponibles para acceder desde el navegador.
+
+
+

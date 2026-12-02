@@ -1,0 +1,133 @@
+﻿@model List<PortfolioOrderApp.Models.DepositRequest>
+@{
+    ViewData["Title"] = "Depositos";
+}
+
+<div class="container py-4">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+
+            <h1 class="mb-4">Solicitar depósito</h1>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger" role="alert">
+                    @Html.ValidationSummary(false)
+                </div>
+            }
+
+            <div class="card shadow-sm mb-5">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Nueva solicitud</h5>
+                </div>
+
+                <div class="card-body">
+
+                    <form asp-controller="Deposits"
+                          asp-action="Create"
+                          method="post"
+                          enctype="multipart/form-data">
+
+                        <div class="mb-3">
+                            <label for="amount" class="form-label">
+                                Monto del depósito
+                            </label>
+
+                            <input type="number"
+                                   class="form-control"
+                                   id="amount"
+                                   name="amount"
+                                   step="0.01"
+                                   min="0.01"
+                                   placeholder="Ingrese el monto"
+                                   required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="receiptFile" class="form-label">
+                                Comprobante de transferencia
+                            </label>
+
+                            <input type="file"
+                                   class="form-control"
+                                   id="receiptFile"
+                                   name="receiptFile"
+                                   accept=".jpg,.jpeg,.png,.pdf"
+                                   required />
+
+                            <div class="form-text">
+                                Formatos permitidos: JPEG, PNG o PDF. Máximo 5 MB.
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            Enviar solicitud
+                        </button>
+
+                    </form>
+
+                </div>
+            </div>
+
+            <h2 class="h4 mb-3">Depósitos solicitados</h2>
+
+            <div class="card shadow-sm">
+                <div class="card-body p-0">
+
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Id</th>
+                                    <th>Monto</th>
+                                    <th>Estado</th>
+                                    <th>Comprobante</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @if (Model != null && Model.Any())
+                                {
+                                    @foreach (var deposit in Model)
+                                    {
+                                        <tr>
+                                            <td>@deposit.Id</td>
+
+                                            <td>
+                                                @deposit.Amount.ToString("C")
+                                            </td>
+
+                                            <td>
+                                                <span class="badge bg-warning text-dark">
+                                                    @deposit.Status
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                @deposit.ReceiptFileName
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="4" class="text-center py-4 text-muted">
+                                            No hay depósitos solicitados.
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>

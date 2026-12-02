@@ -1,0 +1,69 @@
+﻿@model List<PortfolioOrderApp.Models.Instrument>
+
+@{
+    ViewData["Title"] = "Instrumentos";
+}
+
+<h2>Catálogo de instrumentos</h2>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Ticker</th>
+                <th>Nombre</th>
+                <th>Tipo</th>
+                <th>Precio</th>
+                <th>Operación</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var instrument in Model)
+            {
+                <tr>
+                    <td><strong>@instrument.Ticker</strong></td>
+                    <td>@instrument.Name</td>
+                    <td>@instrument.AssetType</td>
+                    <td>@instrument.Price.ToString("C")</td>
+                    <td>
+                        <form asp-controller="OrderTicket"
+                              asp-action="Add"
+                              method="post"
+                              class="d-flex gap-2">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                                   name="instrumentId"
+                                   value="@instrument.Id" />
+
+                            <select name="side" class="form-select form-select-sm">
+                                <option value="Compra">Compra</option>
+                                <option value="Venta">Venta</option>
+                            </select>
+
+                            <input type="number"
+                                   name="quantity"
+                                   value="1"
+                                   min="1"
+                                   class="form-control form-control-sm"
+                                   style="max-width: 85px;" />
+
+                            <button type="submit"
+                                    class="btn btn-primary btn-sm text-nowrap">
+                                Agregar
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<a asp-controller="OrderTicket"
+   asp-action="Index"
+   class="btn btn-outline-secondary">
+    Ver orden actual
+</a>
